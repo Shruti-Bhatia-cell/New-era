@@ -17,7 +17,7 @@ function makeState(saved) {
  }
 }
 
-function demoState() {
+function demoState(preferences) {
  const examples = [
   ['Review Spanish flashcards', 'Study'],
   ['Outline a presentation', 'Work'],
@@ -37,9 +37,9 @@ function demoState() {
    name, area, done: index < completed
   }))
  }
- return makeState({lists})
+ return makeState({...preferences, lists})
 }
-let state = demoState()
+let state, isDemo
 let saveTasks = () => {}
 let selectedDay = today
 let filter = 0, previous, audio, timer
@@ -344,9 +344,24 @@ $('#close-summary').onclick = () => summary.close()
 $('#previous-month').onclick = () => { monthOffset--; renderSummary() }
 $('#next-month').onclick = () => { monthOffset++; renderSummary() }
 
-function showTaskList(saved, isDemo) {
+const resetDialog = $('#reset')
+$('#reset-button').onclick = () => {
+ $('#reset-description').textContent = isDemo
+  ? 'Clear your edits and restore the original sample tasks?'
+  : 'Permanently delete all tasks and task history from your account?'
+ resetDialog.showModal()
+}
+$('#cancel-reset').onclick = () => resetDialog.close()
+$('#confirm-reset').onclick = () => {
+ const {muted, strike, trash} = state
+ showTaskList({muted, strike, trash}, isDemo)
+}
+
+function showTaskList(saved, demo) {
+ resetDialog.close()
  today = dateKey()
- state = isDemo ? demoState() : makeState(saved)
+ isDemo = demo
+ state = demo ? demoState(saved) : makeState(saved)
  selectedDay = today
  filter = 0
  previous = undefined
@@ -356,9 +371,14 @@ function showTaskList(saved, isDemo) {
  summaryArea.value = ''
  streakDay = today
  monthOffset = 0
- $('#demo-label').hidden = !isDemo
  $('h1').textContent = isDemo ? 'Demo tasks' : 'My tasks'
  render()
 }
 
 showTaskList(null, true)
+window.addEventListener('pageshow', event => {
+ if (!event.persisted || !isDemo) return
+ calendar.close()
+ summary.close()
+ showTaskList(null, true)
+})

@@ -110,9 +110,13 @@ body:has(#summary[open]){overflow:hidden}
 #day-details{font-size:13px;min-height:2em}
 .task small{display:block;font-size:11px;color:#587365;text-decoration:none}
 @media(max-width:360px){#summary-button{padding:0 6px;font-size:13px}#summary-button span{display:none}form{flex-wrap:wrap}form input{flex-basis:55%}form select{order:1;width:100%}}
-#account-button{border:1px solid #24473333;background:#fffdf4;border-radius:30px;padding:0 12px}
-#demo-label{display:inline-block;margin-bottom:9px;padding:4px 9px;border-radius:8px;background:#f6e6bb;font-size:12px;font-weight:700}
-#demo-label[hidden]{display:none}
+#account-button,#reset-button{border:1px solid #24473333;background:#fffdf4;border-radius:30px}
+#account-button{padding:0 12px}
+#reset p{text-align:left;padding:0;margin:12px 0 18px}
+.reset-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:8px}
+.reset-actions button{padding:0 12px}
+#confirm-reset{background:#8a3c2c;color:#fffdf6}
+#confirm-reset:hover{background:#713226}
 #account p{text-align:left;padding:0;margin:10px 0;overflow-wrap:anywhere}
 #account form{display:grid;padding:0;border:0;background:transparent;box-shadow:none;gap:10px;margin-top:16px}
 #account form[hidden]{display:none}
@@ -121,12 +125,21 @@ body:has(#summary[open]){overflow:hidden}
 #account-actions{display:flex;flex-wrap:wrap;gap:8px}
 #switch-auth,#import-tasks,#sign-out,#retry-save{padding:0 10px;background:#e4efe5}
 #account-status{font-size:14px}
-@media(max-width:520px){header{gap:8px;flex-wrap:wrap}header div{gap:5px}#calendar,#summary-button,#account-button{padding:0 8px}#calendar span,#summary-button span,#account-button span{display:none}}
+@media(max-width:580px){header{gap:8px;flex-wrap:wrap}header div{gap:5px}#calendar,#summary-button,#account-button{padding:0 8px}#calendar span,#summary-button span,#account-button span{display:none}}
 @media(max-width:330px){header button{min-width:34px;min-height:38px}}
 </style>
-<header><strong><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-width="3"/></svg>Daydot</strong><div><button id="sound"></button><button id="calendar" aria-haspopup="dialog" aria-label="Calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Calendar</span></button><button id="summary-button" aria-haspopup="dialog" aria-label="Summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></svg><span>Summary</span></button><button id="account-button" aria-haspopup="dialog" aria-label="Log in"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg><span>Log in</span></button></div></header>
+<header>
+<strong><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-width="3"/></svg>Daydot</strong>
+<div>
+<button id="sound"></button>
+<button id="calendar" aria-haspopup="dialog" aria-label="Calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Calendar</span></button>
+<button id="summary-button" aria-haspopup="dialog" aria-label="Summary"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4v16h16M8 16v-4m5 4V8m5 8V5"/></svg><span>Summary</span></button>
+<button id="account-button" aria-haspopup="dialog" aria-label="Log in"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a5 5 0 0 1 5-5h6a5 5 0 0 1 5 5v2"/></svg><span>Log in</span></button>
+<button id="reset-button" aria-haspopup="dialog" aria-label="Reset tasks" title="Reset tasks"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M20 4v6h-6m6-1a8 8 0 1 0 .4 6"/></svg></button>
+</div>
+</header>
 <main>
-<div id="rings"></div><span id="demo-label">Demo · Fictional tasks</span>
+<div id="rings"></div>
 <div class="line"><div><time></time><h1>My tasks</h1></div>
 <svg id="art" viewBox="0 0 190 130" aria-hidden="true" stroke-width="3">
 <ellipse cx="97" cy="119" rx="57" ry="6" fill="#e4e9dc" stroke="none"/>
@@ -184,8 +197,16 @@ body:has(#summary[open]){overflow:hidden}
 <button id="sign-out" hidden>Sign out</button>
 <p id="account-status" role="status"></p>
 </dialog>
+<dialog id="reset" aria-labelledby="reset-title" aria-describedby="reset-description">
+<h2 id="reset-title">Reset tasks?</h2>
+<p id="reset-description"></p>
+<div class="reset-actions">
+<button id="cancel-reset" autofocus>Cancel</button>
+<button id="confirm-reset">Reset tasks</button>
+</div>
+</dialog>
 <script src="auth-config.js"></script>
-<script src="app.js"></script>
+<script src="app.js?v=showcase-reset"></script>
 <script src="account.js"></script>
 </html>
 
