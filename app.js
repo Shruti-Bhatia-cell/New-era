@@ -123,7 +123,7 @@ $('form').onsubmit=e=>{
  const input=$('form input'),name=input.value.trim()
  if(!name)return
  const tasks = state.lists[selectedDay] ??= []
- tasks.unshift({name,done:false})
+ tasks.unshift({name, done:false, area:$('#task-area').value})
  input.value=''
  filter=0
  render()
@@ -164,6 +164,11 @@ function render(){
   row.innerHTML='<button class="task">'+svg('M5 12l5 5 9-10')+'<span></span></button><button class="bin">'+bin+'</button>'
   const [check,remove]=row.children
   check.lastChild.textContent=task.name
+  if (task.area && task.area !== 'General') {
+   const areaLabel = document.createElement('small')
+   areaLabel.textContent = task.area
+   check.lastChild.append(areaLabel)
+  }
   check.classList.toggle('done',task.done)
   check.setAttribute('aria-pressed',task.done)
   check.onclick=()=>{
@@ -181,7 +186,88 @@ function render(){
   rows.append(row)
  }
  if(!rows.children.length)rows.innerHTML='<p>'+(!total?'No tasks for this date.':filter===2?'Completed tasks will appear here.':'All caught up!')+'</p>'
+ if ($('#summary').open) renderSummary()
  try{localStorage.setItem('daydot1',JSON.stringify(state))}catch{$('#left').textContent='Saving unavailable'}
 }
 render()
 
+
+const summary = $('#summary')
+const summaryArea = $('#summary-area')
+let streakDay
+const statuses = {
+ empty: 'No list',
+ none: 'No tasks completed',
+ partial: 'Partially completed',
+ full: 'Whole list completed'
+}
+
+function dayAt(offset) {
+ const day = new Date(today + 'T12:00:00')
+ day.setDate(day.getDate() + offset)
+ return day
+}
+
+function completion(tasks) {
+ const done = tasks.filter(task => task.done).length
+ return {done, total: tasks.length}
+}
+
+function renderSummary() {
+ const chart = $('#daily-chart')
+ chart.replaceChildren()
+ for (let offset = -13; offset <= 0; offset++) {
+  const day = dayAt(offset)
+  const tasks = state.lists[dateKey(day)] ?? []
+  const {done, total} = completion(tasks.filter(task =>
+   !summaryArea.value || (task.area ?? 'General') === summaryArea.value
+  ))
+  const row = document.createElement('div')
+  row.className = 'chart-row'
+  const label = document.createElement('span')
+  label.textContent = day.toLocaleDateString(undefined, {month:'short', day:'numeric'})
+  const bar = document.createElement('progress')
+  bar.max = total || 1
+  bar.value = done
+  bar.setAttribute('aria-label', label.textContent + ': ' + done + ' of ' + total + ' tasks completed')
+  const count = document.createElement('span')
+  count.textContent = done + '/' + total
+  row.append(label, bar, count)
+  chart.append(row)
+ }
+
+ const grid = $('#streak-grid')
+ grid.replaceChildren()
+ const weekday = (dayAt(0).getDay() + 6) % 7
+ for (let offset = -84 - weekday; offset <= 0; offset++) {
+  const day = dayAt(offset)
+  const key = dateKey(day)
+  const {done, total} = completion(state.lists[key] ?? [])
+  const status = !total ? 'empty' : !done ? 'none' : done === total ? 'full' : 'partial'
+  const description = day.toLocaleDateString(undefined, {dateStyle:'medium'}) +
+   ' ? ' + statuses[status] + ' ? ' + done + '/' + total
+  const cell = document.createElement('button')
+  cell.type = 'button'
+  cell.dataset.status = status
+  cell.title = description
+  cell.setAttribute('aria-label', description)
+  cell.setAttribute('aria-pressed', key === (streakDay ?? today))
+  if (key === (streakDay ?? today)) $('#day-details').textContent = description
+  cell.onclick = () => {
+   streakDay = key
+   grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
+   cell.setAttribute('aria-pressed', 'true')
+   $('#day-details').textContent = description
+  }
+  grid.append(cell)
+ }
+}
+
+$('#summary-button').onclick = () => {
+ render()
+ streakDay = today
+ renderSummary()
+ summary.showModal()
+}
+summaryArea.onchange = renderSummary
+$('#close-summary').onclick = () => summary.close()
