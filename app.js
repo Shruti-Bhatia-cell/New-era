@@ -7,15 +7,40 @@ function dateKey(date = new Date()) {
  return year + '-' + month + '-' + day
 }
 let today = dateKey()
-let saved
-try { saved = JSON.parse(localStorage.getItem('daydot1')) } catch {}
-const state = {
- lists: saved?.lists ?? {[today]: saved?.tasks ?? []},
- currentDay: saved?.currentDay ?? today,
- muted: saved?.muted ?? false,
- strike: saved?.strike ?? 0,
- trash: saved?.trash ?? 0
+function makeState(saved) {
+ return {
+  lists: saved?.lists ?? {[today]: saved?.tasks ?? []},
+  currentDay: saved?.currentDay ?? today,
+  muted: saved?.muted ?? false,
+  strike: saved?.strike ?? 0,
+  trash: saved?.trash ?? 0
+ }
 }
+
+function demoState() {
+ const examples = [
+  ['Review Spanish flashcards', 'Study'],
+  ['Outline a presentation', 'Work'],
+  ['Go for a 20-minute walk', 'Health'],
+  ['Water the plants', 'Personal'],
+  ['Plan tomorrow', 'General'],
+  ['Read a chapter', 'Study']
+ ]
+ const lists = {}
+ for (let ago = 0; ago < 35; ago++) {
+  if (ago % 7 === 5) continue
+  const date = new Date()
+  date.setDate(date.getDate() - ago)
+  const count = ago === 0 ? examples.length : 2 + ago % 5
+  const completed = ago % 4 === 0 ? 2 : ago % 4 === 1 ? count : ago % 4 === 2 ? 0 : 1
+  lists[dateKey(date)] = examples.slice(0, count).map(([name, area], index) => ({
+   name, area, done: index < completed
+  }))
+ }
+ return makeState({lists})
+}
+let state = demoState()
+let saveTasks = () => {}
 let selectedDay = today
 let filter = 0, previous, audio, timer
 $('#rings').innerHTML = '<i></i>'.repeat(16)
@@ -27,7 +52,7 @@ function rollForward() {
   const next = new Date(previousDay + 'T12:00:00')
   next.setDate(next.getDate() + 1)
   state.currentDay = dateKey(next)
-  state.lists[state.currentDay] = state.lists[previousDay]
+  state.lists[state.currentDay] ??= (state.lists[previousDay] ?? [])
    .filter(task => !task.done)
    .map(task => ({...task}))
   if (selectedDay === previousDay) selectedDay = state.currentDay
@@ -105,7 +130,7 @@ function discard(task) {
  render()
 }
 $('aside button').onclick = () => {
- if (previous.day === dateKey()) {
+ if (previous?.day === dateKey()) {
   state.lists[previous.day].splice(previous.index, 0, previous.task)
  }
  $('aside').hidden = true
@@ -117,10 +142,11 @@ $('#sound').onclick=()=>{
  play()
  render()
 }
-$('form').onsubmit=e=>{
+const taskForm = $('main form')
+taskForm.onsubmit=e=>{
  e.preventDefault()
  if (selectedDay !== dateKey()) return render()
- const input=$('form input'),name=input.value.trim()
+ const input=taskForm.elements[0],name=input.value.trim()
  if(!name)return
  const tasks = state.lists[selectedDay] ??= []
  tasks.unshift({name, done:false, area:$('#task-area').value})
@@ -144,7 +170,7 @@ function render(){
  $('time').textContent = new Date(selectedDay + 'T12:00:00').toLocaleDateString(
   'en-US', {weekday:'long', month:'long', day:'numeric', year:'numeric'}
  )
- $('form').hidden = !isToday
+ taskForm.hidden = !isToday
  if (previous && previous.day !== today) $('aside').hidden = true
  const sound=$('#sound')
  sound.innerHTML=svg('M3 9h4l5-5v16l-5-5H3Z '+(muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14'))
@@ -187,11 +213,8 @@ function render(){
  }
  if(!rows.children.length)rows.innerHTML='<p>'+(!total?'No tasks for this date.':filter===2?'Completed tasks will appear here.':'All caught up!')+'</p>'
  if ($('#summary').open) renderSummary()
- try{localStorage.setItem('daydot1',JSON.stringify(state))}catch{$('#left').textContent='Saving unavailable'}
+ saveTasks()
 }
-render()
-
-
 const summary = $('#summary')
 const summaryArea = $('#summary-area')
 let streakDay, monthOffset = 0
@@ -320,3 +343,22 @@ $('#close-summary').onclick = () => summary.close()
 
 $('#previous-month').onclick = () => { monthOffset--; renderSummary() }
 $('#next-month').onclick = () => { monthOffset++; renderSummary() }
+
+function showTaskList(saved, isDemo) {
+ today = dateKey()
+ state = isDemo ? demoState() : makeState(saved)
+ selectedDay = today
+ filter = 0
+ previous = undefined
+ clearTimeout(timer)
+ $('aside').hidden = true
+ taskForm.reset()
+ summaryArea.value = ''
+ streakDay = today
+ monthOffset = 0
+ $('#demo-label').hidden = !isDemo
+ $('h1').textContent = isDemo ? 'Demo tasks' : 'My tasks'
+ render()
+}
+
+showTaskList(null, true)
