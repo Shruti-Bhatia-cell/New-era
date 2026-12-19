@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daydot • My tasks</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#daeadf radial-gradient(#70968038 .85px,transparent 1px) center/17px 17px;color:#213d34;font:16px 'Segoe UI',system-ui,sans-serif;min-height:100vh;padding:0 5vw 5vh}
+header,nav,footer,form,.row,.line,button,header div{display:flex;align-items:center}
+header,footer,.line{justify-content:space-between}
+header{max-width:1080px;margin:auto;padding:32px 0}
+header div{gap:12px}
+strong{font-size:26px;letter-spacing:-1.3px;display:flex;align-items:center;gap:9px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+strong svg{background:#235942;color:white;width:34px;height:34px;padding:5px;border-radius:11px;transform:rotate(-8deg)}
+button,input{font:inherit;color:inherit}
+button{border:none;cursor:pointer;background:none;justify-content:center;gap:7px;padding:0;min-height:42px;min-width:42px;border-radius:12px;font-weight:600}
+button:hover{background:#234b3910}
+button:active{transform:scale(.95)}
+:focus-visible{outline:3px solid #be661f;outline-offset:2px}
+#sound,#calendar{border-radius:30px;background:#fffdf4;border:1px solid #24473333}
+main{position:relative;background:#fffdf6;max-width:720px;margin:42px auto 0;padding:54px 7% 22px;padding-inline:min(5vw,48px);border:1px solid #23413244;border-radius:20px;box-shadow:0 5px #f3efdf,0 6px #b6c8ba,0 10px #fffdf6,0 11px #b6c8ba,0 24px 48px #37544322}
+#rings{position:absolute;top:-19px;left:6%;width:88%;display:flex;justify-content:space-between}
+i{background:#355348;width:9px;height:36px;border-radius:10px;box-shadow:inset 2px 0 #729082,1px 2px 2px #132f2455;position:relative}
+i:after{content:"";position:absolute;bottom:-3px;left:-3px;width:15px;height:15px;border-radius:50%;box-shadow:inset 0 -3px 0 2px #1a352c}
+time{font-size:12px;letter-spacing:1.7px;text-transform:uppercase;font-weight:700;color:#587365}
+h1{font: bold clamp(32px,6vw,54px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:9px 0 18px}
+#art{width:29%;height:auto;margin:-26px 0 -8px}
+#progress{font-size:14px;font-weight:600}
+progress{display:block;appearance:none;width:100%;height:9px;border:0;border-radius:9px;background:#e6ece3;margin:10px 0 26px;overflow:hidden}
+progress::-webkit-progress-bar{background:#e6ece3}
+progress::-webkit-progress-value{background:#74ae81;border-radius:9px;transition:width .4s}
+progress::-moz-progress-bar{background:#74ae81}
+form{padding:6px;background:white;border:1.5px solid #aabeb1;border-radius:15px;gap:6px}
+input{min-width:0;flex:1;border:0;background:none;padding:0 10px;outline:none!important}
+form:focus-within{border-color:#245941;box-shadow:0 0 0 3px #ccdfd2}
+form button{background:#235942;color:white;padding:0 16px}
+form button:hover{background:#347957}
+nav{gap:6px;margin:20px 0 4px;flex-wrap:wrap}
+nav button,footer button{font-size:14px;padding:0 13px}
+nav button[aria-pressed=true]{background:#dcecdf;color:#21593c}
+.row{border-bottom:1px solid #d8e1d9;min-height:63px}
+.task{flex:1;text-align:left;justify-content:flex-start;gap:14px;min-width:0;padding:10px 3px;font-weight:500;font-size:18px}
+.task svg{border:1.7px solid #829b8e;border-radius:7px;width:24px;height:24px;color:transparent}
+span{overflow-wrap:anywhere}
+.done svg{background:#397756;border-color:#397756;color:white}
+.done span{color:#708077;text-decoration:line-through 2px}
+.bin{color:#788c80}
+.bin:hover{color:#994831;background:#fae8dc}
+footer{margin-top:22px;gap:6px;flex-wrap:wrap;font-size:14px;color:#607469}
+button:disabled{opacity:.48;cursor:default}
+#rows{min-height:148px}
+p{text-align:center;color:#647a6b;padding:32px 0}
+aside{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#203d32;color:white;border-radius:15px;display:flex;align-items:center;gap:15px;padding:6px 18px;width:max-content;max-width:95vw}
+[hidden]{display:none}
+aside button{color:#ffdf74}
+@media(max-width:520px){header{padding:18px 0}main{margin-top:25px;padding-top:36px}form button{padding:0}form span{display:none}nav button{padding:0 9px}.task{font-size:16px}time{letter-spacing:.6px;font-size:10px}#art{width:27%;margin:0}i:nth-child(even){display:none}}
+@media(max-width:330px){body{padding:0 2vw}strong{font-size:0;gap:0}header div{gap:3px}header{padding:6px}main{padding:12px 3vw;margin:0}#rings,#art{display:none}h1{font-size:23px;margin:0 0 6px}nav{gap:1px;margin:5px 0}nav button,footer button{font-size:12px;padding:0 4px;min-width:28px}progress{margin-bottom:8px}.task{font-size:14px;gap:4px}.task svg{width:18px;height:18px}input{padding:0;font-size:13px}#rows{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+dialog{width:min(390px,96vw);max-width:96vw;border:1px solid #abc2b3;border-radius:20px;background:#fffdf6;color:inherit;padding:clamp(8px,4vw,24px)}
+dialog::backdrop{background:#102e2666}
+dialog h2{font: bold 25px Georgia;margin:0}
+dialog label{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1}
+dialog input{flex:none;accent-color:#235942;margin:0}
+#calendar{padding:0 14px}
+#list-date{display:block;margin:8px 0;padding:8px;width:100%;border:1px solid #abc2b3;border-radius:8px;outline:revert!important}
+#today{padding:0 10px;background:#e4efe5}
+@media(max-width:330px){#calendar{padding:0}#calendar span{display:none}}
+</style>
+<header><strong><svg viewBox="0 0 24 24"><path d="M4 12l5 5L20 6" stroke-width="3"/></svg>Daydot</strong><div><button id="sound"></button><button id="calendar" aria-haspopup="dialog" aria-label="Calendar"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span>Calendar</span></button></div></header>
+<main>
+<div id="rings"></div>
+<div class="line"><div><time></time><h1>My tasks</h1></div>
+<svg id="art" viewBox="0 0 190 130" aria-hidden="true" stroke-width="3">
+<ellipse cx="97" cy="119" rx="57" ry="6" fill="#e4e9dc" stroke="none"/>
+<path d="M81 88q-1 22-17 26l-9-4m55-19 6 23 13-1" stroke-width="5"/>
+<path fill="#ffcf56" d="M80 19Q86 1 98 17l17 23 30 2q17 1 6 14l-22 22 6 25q2 14-12 8L94 96l-26 15q-13 6-11-9l4-26-23-18Q25 46 44 43l26-4Z"/>
+<path d="M60 72Q31 95 21 66m111 5q21 17 32-9M78 60v5m29-7v5" stroke-width="5"/>
+<path d="M87 68q6 9 12-1"/>
+<path stroke="#ef8872" stroke-width="6" d="M69 72h5m38-3h5"/>
+<path d="M19 23v16m-8-8h16m135-19v18m-9-9h18m-11 75 6 6m0-6-6 6" stroke="#508366"/>
+</svg></div>
+<div id="progress" aria-live="polite"></div><progress aria-label="Tasks completed"></progress>
+<form><input maxlength="250" placeholder="Add a task…" aria-label="New task" required><button aria-label="Add task"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg><span>Add task</span></button></form>
+<nav><button>All</button><button>Active</button><button>Done</button></nav>
+<div id="rows"></div>
+<footer><span id="left"></span></footer>
+</main>
+<aside hidden role="status"><span></span><button>Undo</button></aside>
+<dialog aria-labelledby="calendar-title">
+<div class="line"><h2 id="calendar-title">Calendar</h2><button id="close-calendar" aria-label="Close calendar">?</button></div>
+<label for="list-date">Task list date</label>
+<input id="list-date" type="date">
+<button id="today">Back to today</button>
+</dialog>
+<script src="app.js"></script>
+</html>
+
