@@ -194,7 +194,7 @@ render()
 
 const summary = $('#summary')
 const summaryArea = $('#summary-area')
-let streakDay
+let streakDay, monthOffset = 0
 const statuses = {
  empty: 'No list',
  none: 'No tasks completed',
@@ -213,46 +213,90 @@ function completion(tasks) {
  return {done, total: tasks.length}
 }
 
+function renderCategoryChart() {
+ const tasks = state.lists[selectedDay] ?? []
+ const categories = [...summaryArea.options].map(option => option.value).filter(Boolean)
+ const counts = categories.map(category => ({
+  category,
+  ...completion(tasks.filter(task => (task.area ?? 'General') === category))
+ }))
+ const largestTotal = Math.max(1, ...counts.map(count => count.total))
+ const chart = $('#category-chart')
+ chart.replaceChildren()
+ $('#category-date').textContent = selectedDay === today ? 'Today' :
+  new Date(selectedDay + 'T12:00:00').toLocaleDateString(undefined, {dateStyle:'medium'})
+
+ for (const {category, done, total} of counts) {
+  const row = document.createElement('div')
+  row.className = 'category-row'
+  row.innerHTML = '<span></span><div class="category-track" aria-hidden="true"><div class="category-total"><div class="category-done"></div></div></div><span class="category-count"></span>'
+  row.firstChild.textContent = category
+  row.lastChild.textContent = done + '/' + total
+  row.lastChild.setAttribute('aria-label', done + ' of ' + total + ' tasks completed')
+  row.querySelector('.category-total').style.width = (total / largestTotal * 100) + '%'
+  row.querySelector('.category-done').style.width = (total ? done / total * 100 : 0) + '%'
+  chart.append(row)
+ }
+}
+
 function renderSummary() {
+ renderCategoryChart()
  const chart = $('#daily-chart')
  chart.replaceChildren()
- for (let offset = -13; offset <= 0; offset++) {
+ const weekday = (dayAt(0).getDay() + 6) % 7
+ for (let offset = -weekday; offset < 7 - weekday; offset++) {
   const day = dayAt(offset)
   const tasks = state.lists[dateKey(day)] ?? []
   const {done, total} = completion(tasks.filter(task =>
    !summaryArea.value || (task.area ?? 'General') === summaryArea.value
   ))
-  const row = document.createElement('div')
-  row.className = 'chart-row'
-  const label = document.createElement('span')
-  label.textContent = day.toLocaleDateString(undefined, {month:'short', day:'numeric'})
-  const bar = document.createElement('progress')
-  bar.max = total || 1
-  bar.value = done
-  bar.setAttribute('aria-label', label.textContent + ': ' + done + ' of ' + total + ' tasks completed')
-  const count = document.createElement('span')
-  count.textContent = done + '/' + total
-  row.append(label, bar, count)
-  chart.append(row)
+  const column = document.createElement('div')
+  column.className = 'chart-column'
+  const label = day.toLocaleDateString(undefined, {weekday:'short'})
+  column.innerHTML = '<span></span><div class="chart-track"><div class="chart-fill"></div></div><span></span>'
+  column.firstChild.textContent = offset > 0 ? '-' : done + '/' + total
+  column.lastChild.textContent = label
+  const track = column.querySelector('.chart-track')
+  track.setAttribute('role', 'img')
+  track.setAttribute('aria-label', label + (offset > 0 ? ', upcoming' : ', ' + done + ' of ' + total + ' completed'))
+  track.firstChild.style.height = (total ? done / total * 100 : 0) + '%'
+  chart.append(column)
  }
 
  const grid = $('#streak-grid')
  grid.replaceChildren()
- const weekday = (dayAt(0).getDay() + 6) % 7
- for (let offset = -84 - weekday; offset <= 0; offset++) {
-  const day = dayAt(offset)
+ const month = dayAt(0)
+ month.setDate(1)
+ month.setMonth(month.getMonth() + monthOffset)
+ $('#streak-month').textContent = month.toLocaleDateString(undefined, {month:'short', year:'numeric'})
+ $('#next-month').disabled = monthOffset === 0
+ for (const name of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
+  const header = document.createElement('span')
+  header.className = 'weekday'
+  header.textContent = name
+  grid.append(header)
+ }
+ for (let blank = 0; blank < (month.getDay() + 6) % 7; blank++) {
+  grid.append(document.createElement('span'))
+ }
+ $('#day-details').textContent = 'Select a day to see its totals.'
+ const day = new Date(month)
+ while (day.getMonth() === month.getMonth()) {
   const key = dateKey(day)
   const {done, total} = completion(state.lists[key] ?? [])
   const status = !total ? 'empty' : !done ? 'none' : done === total ? 'full' : 'partial'
+  const future = key > today
   const description = day.toLocaleDateString(undefined, {dateStyle:'medium'}) +
-   ' ? ' + statuses[status] + ' ? ' + done + '/' + total
+   (future ? ' (upcoming)' : ' | ' + statuses[status] + ' | ' + done + '/' + total)
   const cell = document.createElement('button')
   cell.type = 'button'
-  cell.dataset.status = status
+  cell.textContent = day.getDate()
+  if (!future) cell.dataset.status = status
+  cell.disabled = future
   cell.title = description
   cell.setAttribute('aria-label', description)
-  cell.setAttribute('aria-pressed', key === (streakDay ?? today))
-  if (key === (streakDay ?? today)) $('#day-details').textContent = description
+  cell.setAttribute('aria-pressed', key === streakDay)
+  if (key === streakDay) $('#day-details').textContent = description
   cell.onclick = () => {
    streakDay = key
    grid.querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false')
@@ -260,14 +304,19 @@ function renderSummary() {
    $('#day-details').textContent = description
   }
   grid.append(cell)
+  day.setDate(day.getDate() + 1)
  }
 }
 
 $('#summary-button').onclick = () => {
  render()
  streakDay = today
+ monthOffset = 0
  renderSummary()
  summary.showModal()
 }
 summaryArea.onchange = renderSummary
 $('#close-summary').onclick = () => summary.close()
+
+$('#previous-month').onclick = () => { monthOffset--; renderSummary() }
+$('#next-month').onclick = () => { monthOffset++; renderSummary() }
