@@ -1,22 +1,10 @@
-# New-era
-
-**[Open Ledgerly finance tracker](https://shruti-bhatia-cell.github.io/New-era/ledgerly/)** · [Open Daydot](https://shruti-bhatia-cell.github.io/New-era/)
-
-## Ledgerly
-
-Track expenses, subscription schedules, and invoices in your browser. The preview shows fictional transactions.
-
-[![Ledgerly dashboard with fictional expense categories and recurring charges](ledgerly/preview.png)](https://shruti-bhatia-cell.github.io/New-era/ledgerly/)
-
-[Read the Ledgerly guide](ledgerly/README.md)
-
-## Daydot
+# Daydot
 
 **[Open Daydot in your browser](https://shruti-bhatia-cell.github.io/New-era/)**
 
 Daydot is a notebook-style to-do list with daily task history. Use the calendar to browse earlier lists. Unfinished tasks carry forward automatically. Tasks and sound preferences are saved in your browser.
 
-### Run locally
+## Run locally
 
 You’ll need Git and Python 3. Clone the repository and start the server from the project folder.
 
