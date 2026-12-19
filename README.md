@@ -1,5 +1,7 @@
 # Daydot
 
+**[Open Daydot in your browser](https://shruti-bhatia-cell.github.io/New-era/)**
+
 Daydot is a notebook-style to-do list with daily task history. Use the calendar to browse earlier lists. Unfinished tasks carry forward automatically. Tasks and sound preferences are saved in your browser.
 
 ## Run locally
